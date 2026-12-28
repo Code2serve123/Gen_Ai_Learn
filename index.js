@@ -48,58 +48,58 @@ const llmModel = new ChatOpenAI(
 
 // Step 2A: Create the chat prompt template
 
-const template1 = ChatPromptTemplate.fromMessages([
+const template = ChatPromptTemplate.fromMessages([
   [
     "system", // 1st index : role
-    "You are a teacher who explains each topic in {lineCount} line(s).",
+    "Tum ek friendly assistant ho.",
     // 2nd index : content
   ],
+
+  // Now, we will pass old messages we had with Ai, virtually samjho, as if we had old messages with Ai. Sort of context.
+
+  new MessagesPlaceholder("history"), // yahan puraane messages dena hai, and "history" is the field which we will use now.
 
   [
     // Inside the child array, the first index : role, second index : content
     "human", // 1st index : role
 
-    "Explain {topic} ?", // 2nd index : content  // earlier it was : {question}
+    "{input}", // 2nd index : content
   ], // the first index is the role : "human", second index is the content : <message>
-]);
-
-// Step 2B: Create the chat prompt template
-
-const template2 = ChatPromptTemplate.fromMessages([
-  {
-    role: "system",
-    content:
-      "You are a {profession} and then say what you can do in {lineCount} lines.?",
-  },
-  {
-    role: "user",
-    content: "Tell me about yourself ?",
-  },
 ]);
 
 // Step 3: Create the chain // 1 liner
 
 // template1.pipe()
-const chain1 = template1.pipe(llmModel); // call object has an invoke() method which will be used to "get the response" by "executing the chain" .
-
-// template2.pipe()
-const chain2 = template2.pipe(llmModel); // call object has an invoke() method which will be used to "get the response" by "executing the chain" .
+const chain = template.pipe(llmModel); // call object has an invoke() method which will be used to "get the response" by "executing the chain" .
 
 // Step 4 : Use the "chain" to generate the response. In short : Execute the chain
 
 // promise will be returned, hence, we need to use : "await"
-const response1 = await chain1.invoke({
-  // The below things will be used in the place where we created the template.
+const response = await chain.invoke({
+  // We will use :
+  // AIMessage, HumanMessage
+  // topic: "JavaScript",
+  // lineCount: 2,
+  // Earlier, these were the place holders inside the template, now, we will use : AIMessage, HumanMessage and these are classes, as we saw in the : console.log(MessagesPlaceholder, HumanMessage, AIMessage);
+  /*
+    Inside the template :
+     new MessagesPlaceholder("history"), // yahan puraane messages dena hai, and "history" is the field which we will use now. 
+  */
 
-  topic: "JavaScript",
-  lineCount: 2,
+  // Code starts here :
+  history: [
+    // AIMessage, HumanMessage : These are classes.
+    // first human messaged :
+    new HumanMessage("Mera naam Rahul hai"),
+
+    // Ai responded :
+    new AIMessage("Hi Rahul ! Kaise help karun ?"),
+  ],
+
+  input: "Mera Naam kya hai ?", // we also have "input" placeholder inside the template.  // think of it as the new message, {input} is there in the content where the role is "Human"
 });
 
-// I am creating another response, ie. "response2"
-const response2 = await chain2.invoke({
-  profession: "Proffesor",
-  lineCount: 2,
-});
+console.log("Response.content : ", response.content);
 
 /*
 Gist for your revision notes :
