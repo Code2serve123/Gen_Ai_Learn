@@ -1,0 +1,21 @@
+# **Difference between&#x20;**`PromptTemplate`**&#x20;and&#x20;**`ChatPromptTemplate`
+
+By now, you should have understood the difference between `ChatPromptTemplate` and the normal `PromptTemplate` that we created earlier.
+
+In `PromptTemplate`, we simply generate plain text. Although we do not `explicitly` `specify` the role of the message, the `LLM treats it as a user message`.
+
+However, in `ChatPromptTemplate`, we explicitly specify the roles of the messages, such as `system`, `user`, and { if needed } `assistant` (AI). Along with these roles, we provide the corresponding prompt templates.
+
+This is how we use `ChatPromptTemplate`.
+
+## **Gist for revision**
+
+| `PromptTemplate`                          | `ChatPromptTemplate`                                                  |
+| ----------------------------------------- | --------------------------------------------------------------------- |
+| Generates a plain-text prompt.            | Generates structured chat messages.                                   |
+| Does not explicitly define message roles. | Explicitly defines message roles.                                     |
+| Suitable for simple text prompts.         | Suitable for role-based conversations and incorporating chat history. |
+
+**Note:** When a plain-text prompt is passed to a chat model like `ChatOpenAI`, it is treated as a human/user message.
+
+Link : <https://chatgpt.com/c/6b3208a2-4d78-83e8-b33b-a90fe7b87cfa>
