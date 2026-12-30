@@ -1,6 +1,15 @@
 // Jai Ma Shri Radhe
 
-// We have upgraded thing as runnable sequence :
+/* Purpose for using RunnableParallel :
+  > Until now, we have been working with sequential execution.
+
+  * But suppose we want the AI to perform two different tasks "using the 'same input' " :-
+    - Explain Recursion in three lines.
+    - Generate an MCQ about Recursion.
+    Instead of one task depending on the output of another task, both tasks can receive the same input independently.
+
+  Link - https://chatgpt.com/c/6b33bcbc-7264-83ec-b0ea-6e2248711a3f
+*/
 
 import dotenv from "dotenv";
 dotenv.config();
@@ -13,8 +22,9 @@ import {
   MessagesPlaceholder,
 } from "@langchain/core/prompts";
 
-// We will do import of RunnableSequence :
-import { RunnableSequence } from "@langchain/core/runnables";
+// Step 1: Import RunnableParallel
+import { RunnableParallel } from "@langchain/core/runnables";
+
 /*
   > HumanMessage, AIMessage mein wrap karke hum apna messasge bhej sakte hai.
   > So, that when saving, these : MessagesPlaceholder, HumanMessage, AIMessage do not get removed.
@@ -22,6 +32,7 @@ import { RunnableSequence } from "@langchain/core/runnables";
 
 // First, import it and create an instance :
 import { StringOutputParser } from "@langchain/core/output_parsers";
+
 const parser = new StringOutputParser(); // parser will be used to parse.
 /*
   > It takes the model's output (AIMessage object) and extracts its textual content as a string.
@@ -47,86 +58,47 @@ const llmModel = new ChatOpenAI(
   },
 );
 
-// Step 2A: Create the chat prompt template :-
-const template = ChatPromptTemplate.fromMessages([
+// Step 2A: Create the explanation template
+const explainPrompt = ChatPromptTemplate.fromMessages([
+  ["system", "Tum ek friendly assistant ho."],
+  ["human", "{topic} ko 3 lines mein {language} language mein samjhao"],
+]);
+
+// Step 2B: Create the quiz template
+const quizPrompt = ChatPromptTemplate.fromMessages([
+  ["system", "You are a helpful teacher."],
   [
-    "system", // 1st index : role
-    "Tum ek friendly assistant ho.",
-    // 2nd index : content
-  ],
-
-  /*
-    > Now, we will pass old messages we had with Ai, virtually samjho, as if we had old messages with Ai. Sort of context.
-
-    > Let's comment it for now :
-    > new MessagesPlaceholder("history"), // yahan puraane messages dena hai, and "history" is the field which we will use now.
-  */
-
-  [
-    // Inside the child array, the first index : role, second index : content
-    "human", // 1st index : role
-    "{topic} ko 3 lines mein {language} language mein samjhao",
-    // 2nd index : content
+    "human",
+    "Create an MCQ on {topic} in {language} with four options and the correct answer.",
   ],
 ]);
 
-// Custom JavaScript functions
+// Step 3A: Create the explanation chain
+const explainChain = explainPrompt.pipe(llmModel).pipe(parser);
 
-const calculateLength = (text) => {
-  // * Will be used in template.pipe(llmModel).pipe(parser).pipe. ...(calculateLength) .......
+// Step 3B: Create the quiz chain
+const quizChain = quizPrompt.pipe(llmModel).pipe(parser);
 
-  /*
-    Link - https://chatgpt.com/c/6b34d671-ba28-83ec-b85b-e208e7f9cb0c
-    console.log("Generated text :", text); // topic: "Recursion", and every time, same response will not be generated, hence, the length of the text will also change.
+// Step 3C: Create the parallel chain
+const parallelChain = RunnableParallel.from({
+  // These key value pairs will be used in response object as : response.explanation , response.quiz
 
-    console.log("Length of text :", text.length);
-  */
+  explanation: explainChain,
+  quiz: quizChain,
+});
 
-  console.log(
-    "------------ We are inside calculateLength function -----------",
-  );
-  console.log("Generated text :", text);
-  console.log("----------------------------------------------");
-
-  // whatever the output is , that output's length will be returned.
-  return text.length;
-};
-
-const divideBy2 = (length) => {
-  // * Will be used in template.pipe(llmModel).pipe(parser).pipe.pipe(divideBy2);
-
-  // Whatever output's length, will be that length will be divided by 2.
-  return length / 2;
-};
-
-// Step 3: Create the chain :-
-// Remember this : Please virtually visualize { virtually matlabh, not in real sense, ie. not whatever what is real as it is. } as if the data is moving from one stage to another, and not in the technical manner, visualizing the output, bcoz that is complicated.
+// Earlier we had :
 /*
-  - Imagine data flowing from one stage to the next,
-  where the output of one stage becomes the input of the next.
-
-  - No need to visualize the complicated intermediate chain objects
-  returned by each .pipe() call.
-
-  > .pipe() connects the stages.
-  > .invoke() executes the chain and makes the data flow.
+  const chain = RunnableSequence.from([
+    template,
+    llmModel,
+    parser,
+    calculateLength,
+    divideBy2,
+  ]);
 */
-// https://chatgpt.com/c/6b34a915-6ca4-83ee-b23c-87932609142d
-// const chain = template
-//   .pipe(llmModel)
-//   .pipe(parser)
-//   .pipe(calculateLength)
-//   .pipe(divideBy2);
 
-// We have replaced that with :
-// Step 3: Create the chain
-const chain = RunnableSequence.from([
-  template,
-  llmModel,
-  parser,
-  calculateLength,
-  divideBy2,
-]);
+// Remember, we are still creating the blueprint. Data has not started flowing.
 
 // * There is no need to change anything else in your existing code.
 
@@ -145,14 +117,31 @@ const chain = RunnableSequence.from([
     language: "English", })
 */
 
-// Step 4: Execute the chain
-const response = await chain.invoke({
+// Step 4: Execute the parallel chain
+// Earlier our Step 4 was : Execute the chain
+
+const response = await parallelChain.invoke({
   topic: "Recursion",
   language: "English",
 });
 
-console.log("Response :", response);
-console.log("Type of response :", typeof response);
+console.log("-----------------------------------------");
+console.log("Explanation:", response.explanation);
+console.log("-----------------------------------------");
+console.log("Quiz:", response.quiz);
+console.log("-----------------------------------------");
+
+console.log("Type of response:", typeof response);
+
+/* Link : https://chatgpt.com/c/6b3507e5-5894-83ec-a756-992cba64d98d
+What remains unchanged?
+  - dotenv.config()
+  - ChatOpenAI
+  - llmModel configuration
+  - StringOutputParser
+  - parser instance
+  - Your understanding of .pipe() and .invoke()
+*/
 
 // * LLM model does not remember history , we need to provice it the previous message.
 
