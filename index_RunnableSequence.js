@@ -1,17 +1,5 @@
 // Jai Ma Shri Radhe
 
-/*
-  1. PromptTemplate,
-
-  2. ".pipe( )"
-  const call = template.pipe(llmModel);
-
-  3. ChatPromptTemplate :
-  - Instead of PromptTemplate, we use ChatPromptTemplate, which supports separate messages with different roles.
-
-  - We can use this to remember the history too.
-*/
-
 // We have upgraded thing as "runnable sequence" : RunnableSequence
 
 import dotenv from "dotenv";
@@ -139,6 +127,11 @@ const chain = RunnableSequence.from([
   calculateLength,
   divideBy2,
 ]);
+
+/*
+  >> An important point: 
+  We were already creating a RunnableSequence object using .pipe(). Now, we are creating it explicitly using RunnableSequence.from()
+*/
 
 // * There is no need to change anything else in your existing code.
 
