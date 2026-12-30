@@ -79,14 +79,6 @@ const explainChain = explainPrompt.pipe(llmModel).pipe(parser);
 // Step 3B: Create the quiz chain
 const quizChain = quizPrompt.pipe(llmModel).pipe(parser);
 
-// Step 3C: Create the parallel chain
-const parallelChain = RunnableParallel.from({
-  // These key value pairs will be used in response object as : response.explanation , response.quiz
-
-  explanation: explainChain,
-  quiz: quizChain,
-});
-
 // Earlier we had :
 /*
   const chain = RunnableSequence.from([
@@ -98,27 +90,20 @@ const parallelChain = RunnableParallel.from({
   ]);
 */
 
+// Step 3C: Create the parallel chain
+const parallelChain = RunnableParallel.from({
+  // These key-value pairs will be used in response object as : response.explanation , response.quiz
+
+  explanation: explainChain,
+  quiz: quizChain,
+});
+
+// Till here, the chain is created, now we need to execute the chain.
+
 // Remember, we are still creating the blueprint. Data has not started flowing.
 
-// * There is no need to change anything else in your existing code.
-
-/*
-  Visualize as if we are doing : 
-    const chain1 = template.pipe(llmModel);
-
-    const chain2 = chain1.pipe(parser);
-
-    const chain3 = chain2.pipe(calculateLength);
-
-    const chain4 = chain3.pipe(divideBy2);
-
-    >> Execute the chain :
-    const response = await chain4.invoke({ topic: "Recursion",
-    language: "English", })
-*/
-
 // Step 4: Execute the parallel chain
-// Earlier our Step 4 was : Execute the chain
+// Earlier our Step 4 was : Execute the chain, now it is execute the parallel chain, so to get a consolidated response. The consolidated response has both : explanation and quiz.
 
 const response = await parallelChain.invoke({
   topic: "Recursion",
