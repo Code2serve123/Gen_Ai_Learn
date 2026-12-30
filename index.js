@@ -13,7 +13,7 @@
 */
 
 import dotenv from "dotenv";
-
+dotenv.config();
 // copied from : https://docs.langchain.com/oss/javascript/integrations/providers/openai
 import { ChatOpenAI } from "@langchain/openai";
 
@@ -23,21 +23,29 @@ import {
   MessagesPlaceholder,
 } from "@langchain/core/prompts";
 
-// HumanMessage, AIMessage mein wrap karke hum apna messasge bhej sakte hai.
+/*
+  > HumanMessage, AIMessage mein wrap karke hum apna messasge bhej sakte hai.
+  > So, that when saving, these : MessagesPlaceholder, HumanMessage, AIMessage do not get removed.
+*/
 
-// So, that when saving, these : MessagesPlaceholder, HumanMessage, AIMessage do not get removed.
+// First, import it and create an instance :
+import { StringOutputParser } from "@langchain/core/output_parsers";
+const parser = new StringOutputParser(); // parser will be used to parse.
+/*
+  > It takes the model's output (AIMessage object) and extracts its textual content as a string.
+  > One small technical correction to your tutor's explanation: it does not convert the entire object into a string. It extracts the text content from the object.
+*/
+
 console.log(MessagesPlaceholder, HumanMessage, AIMessage);
 
 // MessagesPlaceholder : To keep history. In Real projects, it is not directly like this, for that we use "array" in real projects.
 
-dotenv.config();
-
-// Step 1: Configure the LLM model
+// Step 1: Configure the LLM model :-
 const llmModel = new ChatOpenAI(
   // we need to pass an object inside ChatOpenAi
   {
-    model: "gpt-6.2-sol",  // Sir, for explaining the video used : "gpt-4o-mini" and gave the temperature : 0.7 , and told us that we can use any model of our choice.
-    
+    model: "gpt-6.2-sol", // Sir, for explaining the video used : "gpt-4o-mini" and gave the temperature : 0.7 , and told us that we can use any model of our choice.
+
     apiKey: process.env.OPENAI_API_KEY, // this is the key : we got from OpenAI
 
     /*
@@ -47,8 +55,7 @@ const llmModel = new ChatOpenAI(
   },
 );
 
-// Step 2A: Create the chat prompt template
-
+// Step 2A: Create the chat prompt template :-
 const template = ChatPromptTemplate.fromMessages([
   [
     "system", // 1st index : role
@@ -66,52 +73,76 @@ const template = ChatPromptTemplate.fromMessages([
   [
     // Inside the child array, the first index : role, second index : content
     "human", // 1st index : role
-    "{topic} ko 3 lines mein samjhao",
+    "{topic} ko 3 lines mein {language} language mein samjhao",
     // 2nd index : content
-  ], // the first index is the role : "human", second index is the content : <message>
+  ],
 ]);
 
-// Step 3: Create the chain // 1 liner
+// Custom JavaScript functions
 
-const chain = template.pipe(llmModel); // call object has an invoke() method which will be used to "get the response" by "executing the chain" .
+const calculateLength = (text) => {
+  // * Will be used in template.pipe(llmModel).pipe(parser).pipe. ...(calculateLength) .......
 
-// Step 4 : Use the "chain" to generate the response. In short : Execute the chain
+  /*
+    Link - https://chatgpt.com/c/6b34d671-ba28-83ec-b85b-e208e7f9cb0c
+    console.log("Generated text :", text); // topic: "Recursion", and every time, same response will not be generated, hence, the length of the text will also change.
+
+    console.log("Length of text :", text.length);
+  */
+
+  // whatever the output is , that output's length will be returned.
+  return text.length;
+};
+
+const divideBy2 = (length) => {
+  // * Will be used in template.pipe(llmModel).pipe(parser).pipe.pipe(divideBy2);
+
+  // Whatever output's length, will be that length will be divided by 2.
+  return length / 2;
+};
+
+// Step 3: Create the chain :-
+// Remember this : Please virtually visualize { virtually matlabh, not in real sense, ie. not whatever what is real as it is. } as if the data is moving from one stage to another, and not in the technical manner, visualizing the output, bcoz that is complicated.
+/*
+  - Imagine data flowing from one stage to the next,
+  where the output of one stage becomes the input of the next.
+
+  - No need to visualize the complicated intermediate chain objects
+  returned by each .pipe() call.
+
+  > .pipe() connects the stages.
+  > .invoke() executes the chain and makes the data flow.
+*/
+// https://chatgpt.com/c/6b34a915-6ca4-83ee-b23c-87932609142d
+const chain = template
+  .pipe(llmModel)
+  .pipe(parser)
+  .pipe(calculateLength)
+  .pipe(divideBy2);
+
+/*
+  Visualize as if we are doing : 
+    const chain1 = template.pipe(llmModel);
+
+    const chain2 = chain1.pipe(parser);
+
+    const chain3 = chain2.pipe(calculateLength);
+
+    const chain4 = chain3.pipe(divideBy2);
+
+    >> Execute the chain :
+    const response = await chain4.invoke({ topic: "Recursion",
+    language: "English", })
+*/
+
+// Step 4: Execute the chain
 const response = await chain.invoke({
-  /*
-    > We will use :
-    > AIMessage, HumanMessage
-    > topic: "JavaScript",
-    > lineCount: 2,
-    > Earlier, these were the place holders inside the template, now, we will use : AIMessage, HumanMessage and these are classes, as we saw in the : console.log(MessagesPlaceholder, HumanMessage, AIMessage);
-  */
-
-  /*
-    Inside the template :
-     new MessagesPlaceholder("history"), // yahan puraane messages dena hai, and "history" is the field which we will use now. 
-  */
-
-  // Code starts here :
-
-  /*
-    history: [
-      // AIMessage, HumanMessage : These are classes.
-      // first human messaged :
-      new HumanMessage("Mera naam Rahul hai"),
-
-      // Ai responded :
-      new AIMessage("Hi Rahul ! Kaise help karun ?"),
-    ],
-  */
   topic: "Recursion",
-
-  // input: "Mera Naam kya hai ?", // we also have "input" placeholder inside the template.  // think of it as the new message, {input} is there in the content where the role is "Human"
+  language: "English",
 });
 
-console.log("Response.content : ", response.content);
-
-/* 
- >> In today's video : We will understaind : template.pipe() . We are doing piping here. And in today's video, we will understand why piping is important. So in your introduction..."
-*/
+console.log("Response :", response);
+console.log("Type of response :", typeof response);
 
 // * LLM model does not remember history , we need to provice it the previous message.
 
