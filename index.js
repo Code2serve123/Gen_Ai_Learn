@@ -11,6 +11,7 @@
 
   - We can use this to remember the history too.
 */
+// We have upgraded thing as runnable sequence :
 
 import dotenv from "dotenv";
 dotenv.config();
@@ -23,6 +24,8 @@ import {
   MessagesPlaceholder,
 } from "@langchain/core/prompts";
 
+// We will do import of RunnableSequence :
+import { RunnableSequence } from "@langchain/core/runnables";
 /*
   > HumanMessage, AIMessage mein wrap karke hum apna messasge bhej sakte hai.
   > So, that when saving, these : MessagesPlaceholder, HumanMessage, AIMessage do not get removed.
@@ -90,6 +93,12 @@ const calculateLength = (text) => {
     console.log("Length of text :", text.length);
   */
 
+  console.log(
+    "------------ We are inside calculateLength function -----------",
+  );
+  console.log("Generated text :", text);
+  console.log("----------------------------------------------");
+
   // whatever the output is , that output's length will be returned.
   return text.length;
 };
@@ -114,11 +123,23 @@ const divideBy2 = (length) => {
   > .invoke() executes the chain and makes the data flow.
 */
 // https://chatgpt.com/c/6b34a915-6ca4-83ee-b23c-87932609142d
-const chain = template
-  .pipe(llmModel)
-  .pipe(parser)
-  .pipe(calculateLength)
-  .pipe(divideBy2);
+// const chain = template
+//   .pipe(llmModel)
+//   .pipe(parser)
+//   .pipe(calculateLength)
+//   .pipe(divideBy2);
+
+// We have replaced that with :
+// Step 3: Create the chain
+const chain = RunnableSequence.from([
+  template,
+  llmModel,
+  parser,
+  calculateLength,
+  divideBy2,
+]);
+
+// * There is no need to change anything else in your existing code.
 
 /*
   Visualize as if we are doing : 
