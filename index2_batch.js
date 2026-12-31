@@ -79,9 +79,12 @@ const response_batch = await chain.batch(inputs, { maxConcurrency: 2 });
 console.log("---------------------------------------");
 console.log("\n response_batch :\n", response_batch);
 
-console.log(response_batch[0], "\ntype :", typeof response_batch[0]);
-console.log(response_batch[1], "\ntype :", typeof response_batch[1]);
-console.log(response_batch[2], "\ntype :", typeof response_batch[2]);
+for (let i = 0; i < response_batch.length; i++) {
+  // To print each response :
+  console.log("\n", inputs[i].topic, "->", response_batch[i]);
+  console.log("type :", typeof response_batch[i]);
+}
+
 console.log("---------------------------------------");
 
 // * LLM model does not remember history , we need to provice it the previous message.
