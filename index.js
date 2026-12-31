@@ -1,14 +1,7 @@
 // Jai Ma Shri Radhe
 
-/* Purpose for using RunnableParallel :
-  > Until now, we have been working with sequential execution.
-
-  * But suppose we want the AI to perform two different tasks "using the 'same input' " :-
-    - Explain Recursion in three lines.
-    - Generate an MCQ about Recursion.
-    Instead of one task depending on the output of another task, both tasks can receive the same input independently.
-
-  Link - https://chatgpt.com/c/6b33bcbc-7264-83ec-b0ea-6e2248711a3f
+/* 
+  Topic : Invoke vs Batch vs Stream
 */
 
 import dotenv from "dotenv";
@@ -23,7 +16,6 @@ import {
 } from "@langchain/core/prompts";
 
 // Step 1: Import RunnableParallel
-import { RunnableParallel } from "@langchain/core/runnables";
 
 /*
   > HumanMessage, AIMessage mein wrap karke hum apna messasge bhej sakte hai.
@@ -39,6 +31,7 @@ const parser = new StringOutputParser(); // parser will be used to parse.
   > One small technical correction to your tutor's explanation: it does not convert the entire object into a string. It extracts the text content from the object.
 */
 
+// * Although, not necessary here, but I have still kept it, for revision purpose, to see in the output that these are classes.
 console.log(MessagesPlaceholder, HumanMessage, AIMessage);
 
 // MessagesPlaceholder : To keep history. In Real projects, it is not directly like this, for that we use "array" in real projects.
@@ -47,86 +40,96 @@ console.log(MessagesPlaceholder, HumanMessage, AIMessage);
 const llmModel = new ChatOpenAI(
   // we need to pass an object inside ChatOpenAi
   {
-    model: "gpt-6.2-sol", // Sir, for explaining the video used : "gpt-4o-mini" and gave the temperature : 0.7 , and told us that we can use any model of our choice.
+    model: "gpt-6.2-sol",
 
-    apiKey: process.env.OPENAI_API_KEY, // this is the key : we got from OpenAI
-
-    /*
-      > Inside the configuration of the model, we can pass some parameters like temperature, max_tokens, etc.
-      > If we do not pass any value of temperature, then the default value of the temperature will be used by the model.
-    */
+    apiKey: process.env.OPENAI_API_KEY,
   },
 );
 
-// Step 2A: Create the explanation template
-const explainPrompt = ChatPromptTemplate.fromMessages([
-  ["system", "Tum ek friendly assistant ho."],
-  ["human", "{topic} ko 3 lines mein {language} language mein samjhao"],
+// * Step 1: Create a common template
+const template = ChatPromptTemplate.fromMessages([
+  ["system", "You are a {profession}."],
+  ["human", "Explain {topic} in {lineCount} lines."],
 ]);
 
-// Step 2B: Create the quiz template
-const quizPrompt = ChatPromptTemplate.fromMessages([
-  ["system", "You are a helpful teacher."],
-  [
-    "human",
-    "Create an MCQ on {topic} in {language} with four options and the correct answer.",
-  ],
-]);
+// Create the chain : we have only used the template, llmModel, and parser for creating the structure of the chain involving template :
 
-// Step 3A: Create the explanation chain
-const explainChain = explainPrompt.pipe(llmModel).pipe(parser);
+const chain = template.pipe(llmModel).pipe(parser);
+// Till here, we have only created the blueprint.
 
-// Step 3B: Create the quiz chain
-const quizChain = quizPrompt.pipe(llmModel).pipe(parser);
+// * --------------------- Approach A -----------------
+// * Approach A : Using .invoke() :-
 
-// Earlier we had :
+// Step 2 : Using .invoke() :-
+// Scenario: I want an explanation of only one topic.
+const response = await chain.invoke({
+  profession: "Physics teacher",
+  topic: "Black Hole",
+  lineCount: 3,
+});
+
+console.log("---------------------------------------");
+console.log(response); // no need to use response.content
+console.log(typeof response); // string, bcoz of parser being used.
+console.log("---------------------------------------");
+
+// * --------------------- Approach B -----------------
+
+// Approach B : Using Batch :-
+
+// we can even pass the inputs inside the await chain.batch() :
 /*
-  const chain = RunnableSequence.from([
-    template,
-    llmModel,
-    parser,
-    calculateLength,
-    divideBy2,
-  ]);
+  const inputs = [
+    [
+      {
+        role: "system",
+        content: "You are a Physics teacher.",
+      },
+      {
+        role: "user",
+        content: "Explain Black Hole in 3 lines.",
+      },
+    ],
+    [
+      {
+        role: "system",
+        content: "You are a Software engineer.",
+      },
+      {
+        role: "user",
+        content: "Explain System Design in 5 lines.",
+      },
+    ],
+  ];
 */
 
-// Step 3C: Create the parallel chain
-const parallelChain = RunnableParallel.from({
-  // These key-value pairs will be used in response object as : response.explanation , response.quiz
+const response_batch = await chain.batch([
+  // see the await chai.invoke(), there since we only pass only one object , hence no need to pass array. But, here we can pass array of objects.
 
-  explanation: explainChain,
-  quiz: quizChain,
-});
+  // first batch :
+  {
+    profession: "Physics teacher",
+    topic: "Black Hole",
+    lineCount: 3,
+  },
+  // second batch :
+  {
+    profession: "Software engineer",
+    topic: "System Design",
+    lineCount: 5,
+  },
+]);
 
-// Till here, the chain is created, now we need to execute the chain.
+console.log("---------------------------------------");
+console.log("\n response_batch :\n", response_batch);
 
-// Remember, we are still creating the blueprint. Data has not started flowing.
+// Checking whether response_batch references to an array or not :
+console.log(Array.isArray(response_batch)); // true
 
-// Step 4: Execute the parallel chain
-// Earlier our Step 4 was : Execute the chain, now it is execute the parallel chain, so to get a consolidated response. The consolidated response has both : explanation and quiz.
-
-const response = await parallelChain.invoke({
-  topic: "Recursion",
-  language: "English",
-});
-
-console.log("-----------------------------------------");
-console.log("Explanation:", response.explanation);
-console.log("-----------------------------------------");
-console.log("Quiz:", response.quiz);
-console.log("-----------------------------------------");
-
-console.log("Type of response:", typeof response);
-
-/* Link : https://chatgpt.com/c/6b3507e5-5894-83ec-a756-992cba64d98d
-What remains unchanged?
-  - dotenv.config()
-  - ChatOpenAI
-  - llmModel configuration
-  - StringOutputParser
-  - parser instance
-  - Your understanding of .pipe() and .invoke()
-*/
+// console.log(response[0].content);
+console.log(response_batch[0], "\ntype :", typeof response_batch[0]);
+console.log(response_batch[1], "\ntype :", typeof response_batch[1]);
+console.log("---------------------------------------");
 
 // * LLM model does not remember history , we need to provice it the previous message.
 
