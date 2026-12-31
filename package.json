@@ -5,7 +5,9 @@
   "main": "index.js",
   "scripts": {
     "dev": "node index.js",
-    "prod" : "node index2_input_array.js"
+    "prod" : "node index2_input_array.js",
+    "prod1" : "node index2_batch.js"
+    
   },
   "keywords": [],
   "author": "",
