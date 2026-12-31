@@ -75,6 +75,30 @@ const inputs = [
 
 // There is a concept of maxConcurrency,
 const response_batch = await chain.batch(inputs, { maxConcurrency: 2 });
+/* Link : https://chatgpt.com/c/6b35eeeb-acb4-83ee-b006-8270896473a1
+  > Suppose we have 10 inputs. Without an explicit concurrency limit, LangChain may attempt to process all 10 concurrently.
+
+  Cons : Greater chance of hitting API rate limits
+  Imagine doing this with 1,000 inputs instead of 10.
+  - With respect to user experience, some more time can be taken to show response, the waiting time may be higher, as a maximum of two requests can remain in progress at any given time.
+    - Link : https://chatgpt.com/c/6b35eeeb-acb4-83ee-b006-8270896473a1
+    - tldraw link : https://www.tldraw.com/f/u_xOtq6BkPRwl8ZE76vI_?d=v-92.-48.1357.955.PNYF2OraGNBRt6bKbeRbZ
+
+  Radhe Radhe
+  * > maxConcurrency: 2 allows a maximum of two calls/ two requests to be "in progress" at any given time.
+
+  > maxConcurrency controls concurrent processing,
+    not the order of the returned responses.
+    - maxConcurrency controls how many requests can be
+    processed at the same time.
+
+    - It does not change the order of the responses in
+    the final array.
+
+    - Even if a later request finishes before an earlier
+    request, the responses are returned in the same
+    order as the original inputs.
+*/
 
 console.log("---------------------------------------");
 console.log("\n response_batch :\n", response_batch);
