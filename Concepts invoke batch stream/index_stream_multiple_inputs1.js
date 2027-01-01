@@ -95,7 +95,11 @@ for (const input of inputs) {
 
   // Step 5: Print each chunk as it arrives.
   for await (const part of response_stream) {
+    // process.stdout.write(part) starts writing the next chunk from exactly
+    // where the previous chunk ended, without adding a new line.
+
     process.stdout.write(part);
+    // process.stdout.write() ek baar mein yaad rakhna, no need to go : process.stdout, then process.stdout.write() bcoz that is not needed in this new era of interview and learning, as so many important things are there.
   }
 
   // each input is like :

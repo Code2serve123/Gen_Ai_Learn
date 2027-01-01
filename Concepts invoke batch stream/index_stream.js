@@ -70,6 +70,9 @@ const response_stream = await chain.stream({
 
 // Step 5: Print each chunk as it arrives.
 for await (const part of response_stream) {
+  // process.stdout.write(part) starts writing the next chunk from exactly
+  // where the previous chunk ended, without adding a new line.
+
   process.stdout.write(part);
 }
 
