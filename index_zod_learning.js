@@ -93,13 +93,28 @@ const response = await chain.invoke({});
 
 // Step 8: Display the response
 console.log("Response:", response);
-console.log("Type of response:", typeof response); // object
 
+console.log("-----------------------------------------------");
+console.log("Type of response:", typeof response); // object
+console.log("-----------------------------------------------");
+
+console.log("\n-----------------------------------------------");
 // Access individual fields
-console.log("Experience:", response.experience);
-console.log("Name:", response.name);
-console.log("Skills:", response.skills);
-console.log("Location:", response.location);
+console.log(
+  "Experience:",
+  response.experience,
+  "\ntype :",
+  typeof response.experience,
+);
+console.log("Name:", response.name, "\ntype :", typeof response.name);
+console.log("Skills:", response.skills, "\ntype :", typeof response.skills);
+console.log(
+  "Location:",
+  response.location,
+  "\ntype :",
+  typeof response.location,
+);
+console.log("-----------------------------------------------");
 
 /*
   Relevant things :-
