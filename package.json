@@ -5,9 +5,10 @@
   "main": "index.js",
   "scripts": {
     "dev": "node index.js",
-    "prod" : "node index2_input_array.js",
-    "prod1" : "node index2_batch.js"
-    
+    "prod": "node index2_input_array.js",
+    "prod1": "node index2_batch.js",
+    "prod2": "node index_stream.js",
+    "prod3": "node index_stream_multiple_inputs.js"
   },
   "keywords": [],
   "author": "",
