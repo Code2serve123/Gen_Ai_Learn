@@ -34,16 +34,29 @@ const llmModel = new ChatOpenAI(
 // * Virtually visualize the schema as a blueprint for the expected response. Remember: Creating a schema does not generate the actual data. We are only defining what the data should look like.
 // https://chatgpt.com/c/6b377c9f-9a38-83ee-b34e-ee9238857132
 const aiResponseSchema = z.object({
-  response: z.string(),
+  /*
+      > Why we are using zod ? Do not go deep, while using zod, for now, just focus on copy and pasting of code.
+      > https://chatgpt.com/c/6b37d635-15b8-83ee-b0a8-f150f4bb772e  
+  */
+
+  // Earlier it was response: z.string(), and it is not correct.
+  // response: z.string(),
+  // https://chatgpt.com/c/6b37d635-15b8-83ee-b0a8-f150f4bb772e
+
+  // * Corrected :- name : z.string(),
+  name: z.string(),
+
   experience: z.number(),
 
+  // Since, a person can have multiple skills, we use an array of strings.
   skills: z.array(z.string()),
-  // since, skills can be multiple like express, mongodb, react, node, etc., we can use array of strings
+  // Skills can be multiple like express, mongodb, react, node, etc., hence, we can use array of strings
 
   location: z.string(),
 });
 
 // Step 3: Create the structured model
+// "aiResponseSchema" from step 2 is being used here.
 const structuredModel = llmModel.withStructuredOutput(aiResponseSchema);
 
 // Step 4: User input
@@ -67,6 +80,10 @@ const prompt = ChatPromptTemplate.fromMessages([
 /*
   > Here we passed : "structuredModel" and we expect a json object as the output.
   > No need to use StringOutputParser and from it parser , no need to use : parser. Till here, we created the chain, the blueprint of the chain and for output, we need to use : .invoke()
+*/
+/*
+We are using from Step 3, where we created the structured model
+const structuredModel = llmModel.withStructuredOutput(aiResponseSchema);
 */
 const chain = prompt.pipe(structuredModel);
 
